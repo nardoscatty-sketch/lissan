@@ -1,0 +1,403 @@
+/* --- Core Setup & Theme Logic --- */
+:root {
+  /* Ethiopian Heritage Palette */
+  --ethio-gold: #d4af37;
+  --ethio-gold-dark: #b8860b;
+  --ethio-gold-glow: rgba(212, 175, 55, 0.4);
+  
+  /* Backgrounds with Ethiopic Texture */
+  --bg-light: #fdfcf0; /* Warm Parchment tone */
+  --bg-dark: #0d0d0c;  /* Deep Coffee/Obsidian */
+  
+  --text-light: #121212;
+  --text-dark: #e0e0e0;
+  --card-light: #ffffff;
+  --card-dark: #1a1a1a;
+  --nav-light: rgba(253, 252, 240, 0.9);
+  --nav-dark: rgba(13, 13, 12, 0.9);
+
+  --transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* --- Base Setup with Heritage Background --- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--text-light);
+  line-height: 1.7;
+  transition: background-color 0.5s ease, color 0.5s ease;
+  overflow-x: hidden;
+  
+  /* Ethiopic Texture Layer */
+  background-color: var(--bg-light);
+  background-image: 
+    radial-gradient(var(--ethio-gold-glow) 0.5px, transparent 0.5px),
+    linear-gradient(180deg, rgba(253, 252, 240, 0) 0%, rgba(212, 175, 55, 0.05) 100%);
+  background-size: 30px 30px, 100% 100%;
+}
+
+body.dark-mode {
+  background-color: var(--bg-dark);
+  color: var(--text-dark);
+  background-image: 
+    radial-gradient(rgba(212, 175, 55, 0.1) 0.5px, transparent 0.5px),
+    linear-gradient(180deg, rgba(13, 13, 12, 0) 0%, rgba(20, 20, 18, 1) 100%);
+}
+
+/* --- Layout Containers --- */
+main {
+  padding: 4rem 8%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+section {
+  margin-bottom: 5rem;
+}
+
+/* --- Header & Circular Logo --- */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 8%;
+  background: var(--nav-light);
+  backdrop-filter: blur(15px);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+  transition: var(--transition);
+}
+
+.dark-mode header {
+  background: var(--nav-dark);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.logo-img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid var(--ethio-gold);
+  padding: 2px;
+  background: white;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.logo-img:hover {
+  transform: scale(1.1) rotate(15deg);
+  box-shadow: 0 0 20px var(--ethio-gold-glow);
+}
+
+/* --- Navigation --- */
+nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+nav a {
+  text-decoration: none;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.8;
+  transition: var(--transition);
+}
+
+nav a:hover {
+  opacity: 1;
+  color: var(--ethio-gold);
+  transform: translateY(-2px);
+}
+
+/* --- Interactive Dark Mode Toggle --- */
+#darkModeToggle {
+  width: 54px;
+  height: 28px;
+  background: #222;
+  border-radius: 30px;
+  border: 1px solid var(--ethio-gold);
+  position: relative;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+#darkModeToggle::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  background: var(--ethio-gold);
+  border-radius: 50%;
+  transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+.dark-mode #darkModeToggle { background: #444; }
+.dark-mode #darkModeToggle::after {
+  transform: translateX(26px);
+  background: #fff;
+}
+
+/* --- Best Golden Button - Re-Defined --- */
+.btn-primary {
+  /* 1. LAYOUT & SPACING FIX */
+  display: inline-block; /* Essential to respect margins and sit side-by-side */
+  margin: 10px 5px;      /* Provides defined breathing room between and around buttons */
+  
+  /* 2. TEXT DEFINITION */
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-decoration: none; /* Crucial for <a> tags to remove underlines */
+  font-size: 0.85rem;   /* Defined, crisp text size */
+  
+  /* 3. VISUAL DEFINITION */
+  padding: 12px 24px;   /* Defined internal padding */
+  border-radius: 4px;   /* Clean, defined corners */
+  cursor: pointer;
+  
+  /* Base Golden Background - Solid for definition */
+  background-color: var(--ethio-gold);
+  color: #fff;         /* Sharp contrast */
+  border: 2px solid var(--ethio-gold); /* Solid border boundary */
+  
+  /* 4. SHADOW DEFINITION */
+  /* Replaced soft glow with a crisp, defined "lift" shadow */
+  box-shadow: 0 4px 0px var(--ethio-gold-dark);
+  
+  /* Smooth interaction */
+  transition: all 0.2s ease-in-out;
+}
+
+/* --- Golden Button Hover (Standard for PLAY) --- */
+.btn-primary:hover {
+  transform: translateY(-2px); /* Defines the interaction sensation */
+  background-color: var(--ethio-gold-dark);
+  border-color: var(--ethio-gold-dark);
+  box-shadow: 0 6px 0px #9e7a06; /* Crisp shadow deepens on hover */
+}
+
+/* --- Pure Defined Action (Click Sensation) --- */
+.btn-primary:active {
+  transform: translateY(2px); /* Defines the "push" sensation */
+  box-shadow: 0 1px 0px var(--ethio-gold-dark); /* Defined shadow flattens */
+}
+
+/* --- 5. VISUAL DIFFERENTIATION (Secondary Button style) --- 
+   This styles the DOWNLOAD buttons as "outlined" to differentiate them 
+   from the solid PLAY buttons. No HTML changes needed if .download-btn 
+   already exists on the anchors. */
+.btn-primary.download-btn {
+  background-color: transparent; /* Makes the button secondary */
+  color: var(--ethio-gold);     /* Heritage gold text */
+  box-shadow: none;             /* Removes the 3D lift for a flatter profile */
+  border: 2px solid var(--ethio-gold); /* Strong border boundary */
+}
+
+/* --- Download Button Hover --- */
+.btn-primary.download-btn:hover {
+  background-color: var(--ethio-gold); /* Fills on hover for contrast */
+  color: #fff;                        /* Flips text to white */
+  box-shadow: 0 4px 15px var(--ethio-gold-glow); /* Soft glow returns only here */
+}
+
+/* --- Cards --- */
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.feature-item {
+  background: var(--card-light);
+  padding: 3rem 2rem;
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+  border-bottom: 3px solid var(--ethio-gold);
+}
+
+.dark-mode .feature-item {
+  background: var(--card-dark);
+}
+
+.feature-item:hover {
+  transform: translateY(-10px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* --- Back to Top --- */
+#backToTop {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--ethio-gold);
+  color: white;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 5px 15px var(--ethio-gold-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}/* --- Pro Translator Styling --- */
+.pro-translator {
+  padding: 5px 10px;
+  background: var(--card-light);
+  border: 1px solid var(--ethio-gold-glow);
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dark-mode .pro-translator {
+  background: var(--card-dark);
+}
+
+/* Hide the Google Branding for a "Native" look */
+.goog-logo-link, .goog-te-gadget span, .goog-te-gadget div {
+  display: none !important;
+}
+
+.goog-te-gadget {
+  color: transparent !important;
+  font-size: 0px !important;
+}
+
+/* Style the actual language list */
+.goog-te-combo {
+  background: transparent !important;
+  color: var(--ethio-gold) !important;
+  border: none !important;
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 0.9rem !important;
+  cursor: pointer;
+  outline: none;
+}
+
+footer {
+  padding: 4rem;
+  text-align: center;
+  font-size: 0.9rem;
+  opacity: 0.6;
+}/* --- Pro Search Bar System --- */
+.search-container {
+  position: relative;
+  max-width: 600px;
+  margin: 30px auto;
+  transition: var(--transition);
+}
+
+.search-container input {
+  width: 100%;
+  padding: 15px 20px 15px 50px; /* Space for the icon */
+  font-size: 1rem;
+  border: none;
+  background: var(--card-light);
+  color: var(--text-light);
+  border-radius: 8px; /* Clean academic edge */
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+  border-bottom: 2px solid transparent; /* Hidden until focus */
+}
+
+.dark-mode .search-container input {
+  background: var(--card-dark);
+  color: var(--text-dark);
+}
+
+/* The "Sensing" Focus Effect */
+.search-container input:focus {
+  outline: none;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  border-bottom: 2px solid var(--ethio-gold); /* Pro highlight */
+}
+/* Container for the Search */
+.search-container {
+  max-width: 600px;
+  margin: 2rem auto;
+  position: relative;
+  padding: 0 20px;
+}
+
+#lessonSearch {
+  width: 100%;
+  padding: 15px 45px;
+  border-radius: 30px; /* Pro Pill Shape */
+  border: 1px solid var(--ethio-gold-glow);
+  background: var(--card-light);
+  color: var(--text-light);
+  font-size: 1rem;
+  transition: var(--transition);
+  box-shadow: var(--shadow-sm);
+}
+
+.dark-mode #lessonSearch {
+  background: var(--card-dark);
+  color: var(--text-dark);
+}
+
+/* The "Active Sense" effect */
+#lessonSearch:focus {
+  outline: none;
+  border-color: var(--ethio-gold);
+  box-shadow: 0 0 15px var(--ethio-gold-glow);
+  transform: translateY(-2px);
+}
+
+/* Smooth transition for the lesson cards when filtering */
+.feature-item {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+/* Pro Icon Placement */
+.search-icon {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+  opacity: 0.5;
+  pointer-events: none;
+  transition: var(--transition);
+}
+
+.search-container input:focus + .search-icon {
+  opacity: 1;
+  color: var(--ethio-gold);
+}
+
+/* Pro Placeholder Style */
+.search-container input::placeholder {
+  color: var(--text-light);
+  opacity: 0.4;
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+.dark-mode .search-container input::placeholder {
+  color: var(--text-dark);
+}

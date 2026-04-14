@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lissan - Stories</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="images/logo.png" type="image/png" />
+  <style>
+    .quiz {
+      margin-top: 15px;
+    }
+    .quiz-btn {
+      margin: 6px 6px 0 0;
+      padding: 8px 16px;
+      font-size: 0.95rem;
+      background-color: #eee;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .quiz-btn:hover {
+      background-color: #ddd;
+    }
+    .quiz-btn.correct {
+      background-color: #c4f0c5;
+      border-color: #32cd32;
+      animation: pulseCorrect 0.5s;
+    }
+    .quiz-btn.wrong {
+      background-color: #fdd;
+      border-color: #e53935;
+      animation: shakeWrong 0.5s;
+    }
+    .quiz-result {
+      font-weight: bold;
+      margin-top: 8px;
+    }
+    @keyframes pulseCorrect {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .scoreboard {
+      text-align: center;
+      font-size: 1.2rem;
+      margin-top: 40px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-container">
+    <img src="images/logo.png" alt="Lissan Logo" class="logo-img" />
+    <h1>Lissan</h1>
+  </div>
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="lessons.html">Lessons</a>
+    <a href="stories.html">Stories</a>
+    <a href="games.html">Games</a>
+    <a href="culture.html">Culture</a>
+    <a href="contact.html">Contact</a>
+    <a href="about.html">About Us</a>
+    <select id="languageSelector">
+      <option value="en" selected>English</option>
+      <option value="am">Amharic</option>
+      <option value="or">Oromo</option>
+      <option value="ti">Tigrinya</option>
+    </select>
+    <button id="darkModeToggle" aria-label="Toggle dark mode"></button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <h2 data-text-en="Stories That Teach and Delight">Stories That Teach and Delight</h2>
+    <p>Explore stories by category, enjoy the audio, and test your memory with quizzes.</p>
+  </div>
+</section>
+
+<main>
+
+  <!-- FOLKLORE -->
+  <section class="features">
+    <h3>🪶 Folklore</h3>
+    <div class="feature-item">
+      <h3>The Clever Fox</h3>
+      <p>A fox outsmarts the greedy lion.</p>
+     <a href="audio/cleverfox.mp3" class="btn-primary download-btn" download>PLAY audio</a>
+      
+      <a href="pdfs/cleverfox.pdf" class="btn-primary download-btn" target="_blank">Read Full Story</a>
+      <div class="quiz">
+        <p><strong>Quiz:</strong> What animal did the fox trick?</p>
+        <button class="quiz-btn" data-answer="lion">A. Lion</button>
+        <button class="quiz-btn" data-answer="rabbit">B. Rabbit</button>
+        <p class="quiz-result"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODERN -->
+  <section class="features">
+    <h3>🏙️ Modern Tales</h3>
+    <div class="feature-item">
+      <h3>The Market Surprise</h3>
+      <p>A girl discovers something unexpected at the market.</p>
+      <a href="audio/amhgreet.mp3" class="btn-primary download-btn" download>PLAY audio</a>
+      
+      <a href="pdfs/story-market.pdf" class="btn-primary download-btn" target="_blank">Read Full Story</a>
+      <div class="quiz">
+        <p><strong>Quiz:</strong> Where does the story take place?</p>
+        <button class="quiz-btn" data-answer="addis">A. Addis Ababa</button>
+        <button class="quiz-btn" data-answer="gondar">B. Gondar</button>
+        <p class="quiz-result"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHILDREN -->
+  <section class="features">
+    <h3>🧒 Children’s Stories</h3>
+    <div class="feature-item">
+      <h3>When the Moon Disappeared</h3>
+      <p>A child wonders why the moon is missing from the sky.</p>
+     <a href="audio/amhgreet.mp3" class="btn-primary download-btn" download>PLAY audio</a>
+      
+      <a href="pdfs/story-moon.pdf" class="btn-primary download-btn" target="_blank">Read Full Story</a>
+      <div class="quiz">
+        <p><strong>Quiz:</strong> What natural event is the story about?</p>
+        <button class="quiz-btn" data-answer="eclipse">A. Eclipse</button>
+        <button class="quiz-btn" data-answer="sunset">B. Sunset</button>
+        <p class="quiz-result"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Score Tracker -->
+  <div class="scoreboard" id="scoreDisplay">
+    Score: 0 / 3
+  </div>
+
+</main>
+
+<button id="backToTop" aria-label="Back to top">&#8679;</button>
+
+<footer>
+  &copy; 2025 Lissan. All rights reserved.
+</footer>
+
+<script src="scripts.js"></script>
+<script>
+  let score = 0;
+  let total = 3;
+
+  const scoreDisplay = document.getElementById('scoreDisplay');
+
+  document.querySelectorAll('.quiz-btn').forEach(button => {
+    button.addEventListener('click', () => {
+      const allButtons = button.parentElement.querySelectorAll('.quiz-btn');
+      allButtons.forEach(btn => btn.disabled = true); // lock all buttons in that quiz
+
+      const userAnswer = button.dataset.answer;
+      const correctAnswer = button.parentElement.innerHTML.toLowerCase().includes(userAnswer);
+
+      const result = button.parentElement.querySelector('.quiz-result');
+      if (correctAnswer) {
+        button.classList.add('correct');
+        result.textContent = '✅ Correct!';
+        result.style.color = 'green';
+        score++;
+      } else {
+        button.classList.add('wrong');
+        result.textContent = '❌ Incorrect!';
+        result.style.color = 'red';
+      }
+
+      scoreDisplay.textContent = `Score: ${score} / ${total}`;
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vocabulary Match - Lissan</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="images/logo.png" type="image/png" />
+  <style>
+    .category-select {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .category-select select {
+      padding: 8px 14px;
+      font-size: 1rem;
+      border-radius: 6px;
+    }
+    .game-board {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 30px;
+      justify-content: center;
+    }
+    .card {
+      background-color: var(--card-bg);
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      padding: 20px;
+      width: 150px;
+      text-align: center;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 8px var(--card-shadow);
+      transition: all 0.3s ease;
+    }
+    .card.correct {
+      background-color: #d4fcd7;
+      border-color: #32cd32;
+    }
+    .card.wrong {
+      background-color: #ffe1e1;
+      border-color: #f44336;
+    }
+    .game-status {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+    .play-again {
+      display: block;
+      margin: 30px auto;
+      padding: 10px 20px;
+      background-color: var(--secondary-color);
+      color: var(--primary-color);
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-container">
+    <img src="images/logo.png" alt="Lissan Logo" class="logo-img" />
+    <h1>Lissan</h1>
+  </div>
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="lessons.html">Lessons</a>
+    <a href="stories.html">Stories</a>
+    <a href="games.html">Games</a>
+    <a href="culture.html">Culture</a>
+    <a href="contact.html">Contact</a>
+    <a href="about.html">About Us</a>
+    <select id="languageSelector">
+      <option value="en" selected>English</option>
+      <option value="am">Amharic</option>
+      <option value="or">Oromo</option>
+      <option value="ti">Tigrinya</option>
+    </select>
+    <button id="darkModeToggle" aria-label="Toggle dark mode"></button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <h2 data-text-en="🧠 Vocabulary Match"
+        data-text-am="የቃላት መዛመድ"
+        data-text-or="Jechoota wal simsiisuu"
+        data-text-ti="መሰረታዊ ቃላት ኣቐሚጡ">
+      🧠 Vocabulary Match
+    </h2>
+    <p data-text-en="Select a language and start matching words to learn fast and play smart!"
+       data-text-am="ቋንቋ ይምረጡና ቃላቶችን በትክክል ያዛመዱ!"
+       data-text-or="Afaan filadhaa, jechoota wal simsiisaa!"
+       data-text-ti="ቋንቋ ምረፁን ቃላት ተመሳሳል ኣድርጉ!">
+      Select a language and start matching words to learn fast and play smart!
+    </p>
+  </div>
+</section>
+
+<main>
+  <div class="category-select">
+    <label for="category"
+      data-text-en="Choose a language:"
+      data-text-am="ቋንቋ ይምረጡ:"
+      data-text-or="Afaan filadhaa:"
+      data-text-ti="ቋንቋ ምረፁ፡">
+      Choose a language:
+    </label>
+    <select id="category" onchange="startGame()">
+      <option value="amharic">Amharic ↔ English</option>
+      <option value="oromo">Oromo ↔ English</option>
+      <option value="tigrinya">Tigrinya ↔ English</option>
+    </select>
+  </div>
+
+  <div class="game-board" id="gameBoard"></div>
+  <div class="game-status" id="gameStatus">Score: 0 / 5</div>
+  <button class="play-again" onclick="startGame()">🔁 Play Again</button>
+</main>
+
+<button id="backToTop" aria-label="Back to top">&#8679;</button>
+
+<footer>
+  &copy; 2025 Lissan. All rights reserved.
+</footer>
+
+<script>
+  // Dark mode
+  document.getElementById('darkModeToggle').addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+  });
+
+  // Language Switcher
+  const languageSelector = document.getElementById('languageSelector');
+  function updateLanguage(lang) {
+    document.querySelectorAll('[data-text-en]').forEach(el => {
+      const text = el.getAttribute(`data-text-${lang}`);
+      if (text) el.textContent = text;
+    });
+  }
+  languageSelector.addEventListener('change', () => {
+    updateLanguage(languageSelector.value);
+  });
+  window.addEventListener('DOMContentLoaded', () => {
+    updateLanguage(languageSelector.value);
+  });
+
+  // Vocabulary pairs
+  const wordSets = {
+    amharic: [
+      { en: "Hello", am: "ሰላም" },
+      { en: "Water", am: "ውሃ" },
+      { en: "Bread", am: "ዳቦ" },
+      { en: "Coffee", am: "ቡና" },
+      { en: "Love", am: "ፍቅር" }
+    ],
+    oromo: [
+      { en: "Hello", am: "Akkam" },
+      { en: "Water", am: "Bishaan" },
+      { en: "Bread", am: "Daabboo" },
+      { en: "Coffee", am: "Buna" },
+      { en: "Love", am: "Jaalala" }
+    ],
+    tigrinya: [
+      { en: "Hello", am: "Selam" },
+      { en: "Water", am: "Mai" },
+      { en: "Bread", am: "Ban" },
+      { en: "Coffee", am: "Bunna" },
+      { en: "Love", am: "Fikri" }
+    ]
+  };
+
+  let selected = [];
+  let score = 0;
+
+  function startGame() {
+    const lang = document.getElementById('category').value;
+    const board = document.getElementById('gameBoard');
+    const status = document.getElementById('gameStatus');
+    const wordPairs = wordSets[lang];
+
+    let shuffled = [];
+    wordPairs.forEach(pair => {
+      shuffled.push({ text: pair.en, match: pair.am });
+      shuffled.push({ text: pair.am, match: pair.en });
+    });
+
+    shuffled.sort(() => Math.random() - 0.5);
+    board.innerHTML = '';
+    score = 0;
+    selected = [];
+
+    shuffled.forEach((cardData, i) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.textContent = cardData.text;
+      card.dataset.match = cardData.match;
+      card.addEventListener('click', () => handleCardClick(card, wordPairs.length));
+      board.appendChild(card);
+    });
+
+    status.textContent = `Score: 0 / ${wordPairs.length}`;
+  }
+
+  function handleCardClick(card, totalPairs) {
+    if (card.classList.contains('correct') || selected.includes(card)) return;
+
+    selected.push(card);
+    card.classList.add('selected');
+
+    if (selected.length === 2) {
+      const [first, second] = selected;
+      if (first.textContent === second.dataset.match || second.textContent === first.dataset.match) {
+        first.classList.add('correct');
+        second.classList.add('correct');
+        score++;
+        document.getElementById('gameStatus').textContent = `Score: ${score} / ${totalPairs}`;
+        if (score === totalPairs) {
+          document.getElementById('gameStatus').textContent += ' 🎉 You matched all!';
+        }
+      } else {
+        first.classList.add('wrong');
+        second.classList.add('wrong');
+        setTimeout(() => {
+          first.classList.remove('wrong', 'selected');
+          second.classList.remove('wrong', 'selected');
+        }, 1000);
+      }
+      selected = [];
+    }
+  }
+
+  window.onload = startGame;
+</script>
+
+</body>
+</html>

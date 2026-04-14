@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sentence Puzzle - Lissan</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="images/logo.png" type="image/png" />
+  <style>
+    .game-container {
+      max-width: 850px;
+      margin: 40px auto;
+      text-align: center;
+    }
+    .selectors {
+      margin: 20px auto;
+    }
+    .selectors select {
+      padding: 8px 12px;
+      margin: 10px;
+      font-size: 1rem;
+      border-radius: 6px;
+    }
+    .word-box {
+      display: inline-block;
+      font-size: 1.2rem;
+      padding: 10px 15px;
+      margin: 6px;
+      border: 2px solid #333;
+      border-radius: 6px;
+      background-color: var(--card-bg);
+      cursor: pointer;
+    }
+    .word-box:hover {
+      background-color: var(--secondary-color);
+    }
+    .sentence-box {
+      margin-top: 20px;
+      min-height: 60px;
+      font-size: 1.3rem;
+      font-weight: bold;
+    }
+    .controls {
+      margin-top: 20px;
+    }
+    .controls button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      margin: 5px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: var(--secondary-color);
+      color: var(--primary-color);
+      font-weight: bold;
+    }
+    .score {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-container">
+    <img src="images/logo.png" alt="Lissan Logo" class="logo-img" />
+    <h1>Lissan</h1>
+  </div>
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="lessons.html">Lessons</a>
+    <a href="stories.html">Stories</a>
+    <a href="games.html">Games</a>
+    <a href="culture.html">Culture</a>
+    <a href="contact.html">Contact</a>
+    <a href="about.html">About Us</a>
+    <select id="languageSelector">
+      <option value="en" selected>English</option>
+      <option value="am">Amharic</option>
+      <option value="or">Oromo</option>
+      <option value="ti">Tigrinya</option>
+    </select>
+    <button id="darkModeToggle" aria-label="Toggle dark mode"></button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <h2 data-text-en="🧩 Sentence Puzzle Game"
+        data-text-am="የአንባቢ እተንትና ጨዋታ"
+        data-text-or="Tapha Jechoota sirreessaa"
+        data-text-ti="ድምር ናይ ንኡስ ሓሳብ ጨዋታ">
+      🧩 Sentence Puzzle Game
+    </h2>
+    <p data-text-en="Rebuild the correct sentence by clicking the words in order!"
+       data-text-am="ቃላትን በትክክል ቅደም ተከተል ያስተካክሉ!"
+       data-text-or="Jechoota sirna ta’een cuqaasaa sirreessaa!"
+       data-text-ti="ቃላት ብትኽክል ተሓንካፍ ምንዳብ ድምሩ!">
+      Rebuild the correct sentence by clicking the words in order!
+    </p>
+  </div>
+</section>
+
+<main class="game-container">
+
+  <!-- Category and Difficulty Selectors -->
+  <div class="selectors">
+    <label for="langCat">Language:</label>
+    <select id="langCat">
+      <option value="en">English</option>
+      <option value="am">Amharic</option>
+      <option value="or">Oromo</option>
+      <option value="ti">Tigrinya</option>
+    </select>
+
+    <label for="difficulty">Difficulty:</label>
+    <select id="difficulty">
+      <option value="easy">Easy</option>
+      <option value="medium" selected>Medium</option>
+      <option value="hard">Hard</option>
+    </select>
+  </div>
+
+  <div class="sentence-box" id="sentenceBox"></div>
+  <div id="wordChoices"></div>
+
+  <div class="controls">
+    <button onclick="checkSentence()">✅ Check</button>
+    <button onclick="nextSentence()">➡️ Next</button>
+    <button onclick="retrySentence()">🔁 Retry</button>
+  </div>
+  <div class="score" id="scoreDisplay">Score: 0</div>
+</main>
+
+<button id="backToTop" aria-label="Back to top">&#8679;</button>
+
+<footer>
+  &copy; 2025 Lissan. All rights reserved.
+</footer>
+
+<script>
+  // Dark mode toggle
+  document.getElementById('darkModeToggle').addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+  });
+
+  // Language switcher
+  const languageSelector = document.getElementById('languageSelector');
+  languageSelector.addEventListener('change', () => {
+    const lang = languageSelector.value;
+    document.querySelectorAll('[data-text-en]').forEach(el => {
+      const text = el.getAttribute(`data-text-${lang}`);
+      if (text) el.textContent = text;
+    });
+  });
+  window.addEventListener('DOMContentLoaded', () => {
+    const lang = languageSelector.value;
+    document.querySelectorAll('[data-text-en]').forEach(el => {
+      const text = el.getAttribute(`data-text-${lang}`);
+      if (text) el.textContent = text;
+    });
+  });
+
+  // Sentence data categorized
+  const sentenceData = [
+    { text: "I love Ethiopian coffee", lang: "en", level: "easy" },
+    { text: "We speak Amharic and Oromo", lang: "en", level: "medium" },
+    { text: "Learning multiple languages is very useful", lang: "en", level: "hard" },
+    { text: "እኔ ቡና እወዳለሁ", lang: "am", level: "easy" },
+    { text: "አንድ ቋንቋ ማማረር አስፈላጊ ነው", lang: "am", level: "medium" },
+    { text: "በኢትዮጵያ ብዙ ቋንቋዎች ይናገራሉ", lang: "am", level: "hard" },
+    { text: "Buna nan jaaladha", lang: "or", level: "easy" },
+    { text: "Afaan Oromoo dubbachuun hedduu barbaachisaa dha", lang: "or", level: "medium" },
+    { text: "Afaanota hedduu barachuun carraa fida", lang: "or", level: "hard" },
+    { text: "ብሩህ መንገዲ ናብ ቤት ኣለኹ", lang: "ti", level: "easy" },
+    { text: "ቋንቋ ምምሃር ጽቡቕ ነው", lang: "ti", level: "medium" },
+    { text: "ናይ ቋንቋ ትምህርቲ ምምሃር ዝተፈላለየ ክኸውን ይኽእል", lang: "ti", level: "hard" }
+  ];
+
+  let currentSentence = "";
+  let userSentence = "";
+  let score = 0;
+
+  function shuffleWords(sentence) {
+    return sentence.split(' ').sort(() => Math.random() - 0.5);
+  }
+
+  function filterSentences() {
+    const lang = document.getElementById('langCat').value;
+    const level = document.getElementById('difficulty').value;
+    return sentenceData.filter(s => s.lang === lang && s.level === level);
+  }
+
+  function renderSentence(preserve = false) {
+    const source = filterSentences();
+    const sentence = preserve ? currentSentence : source[Math.floor(Math.random() * source.length)].text;
+    currentSentence = sentence;
+    userSentence = "";
+
+    const words = shuffleWords(sentence);
+    const container = document.getElementById('wordChoices');
+    const sentenceBox = document.getElementById('sentenceBox');
+    container.innerHTML = "";
+    sentenceBox.innerHTML = "";
+
+    words.forEach(word => {
+      const span = document.createElement('span');
+      span.className = 'word-box';
+      span.textContent = word;
+      span.onclick = () => {
+        userSentence += word + " ";
+        sentenceBox.textContent = userSentence.trim();
+        span.style.visibility = 'hidden';
+      };
+      container.appendChild(span);
+    });
+  }
+
+  function checkSentence() {
+    if (userSentence.trim() === currentSentence) {
+      alert("✅ Correct!");
+      score++;
+      document.getElementById('scoreDisplay').textContent = `Score: ${score}`;
+    } else {
+      alert("❌ Try again!");
+    }
+  }
+
+  function nextSentence() {
+    renderSentence();
+  }
+
+  function retrySentence() {
+    renderSentence(true);
+  }
+
+  document.getElementById('langCat').addEventListener('change', renderSentence);
+  document.getElementById('difficulty').addEventListener('change', renderSentence);
+
+  window.onload = renderSentence;
+</script>
+
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Word Builder - Lissan</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="images/logo.png" type="image/png" />
+  <style>
+    .game-container {
+      max-width: 600px;
+      margin: 40px auto;
+      text-align: center;
+    }
+    .letter-box {
+      display: inline-block;
+      font-size: 2rem;
+      padding: 10px 15px;
+      margin: 6px;
+      border: 2px solid #333;
+      border-radius: 6px;
+      background-color: var(--card-bg);
+      cursor: pointer;
+      user-select: none;
+    }
+    .letter-box:hover {
+      background-color: var(--secondary-color);
+    }
+    .hint, .timer, .score {
+      font-size: 1.1rem;
+      margin-top: 10px;
+      color: #666;
+    }
+    .answer-box {
+      margin-top: 20px;
+      min-height: 50px;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .controls {
+      margin-top: 20px;
+    }
+    .controls button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      margin: 5px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: var(--secondary-color);
+      color: var(--primary-color);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-container">
+    <img src="images/logo.png" alt="Lissan Logo" class="logo-img" />
+    <h1>Lissan</h1>
+  </div>
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="lessons.html">Lessons</a>
+    <a href="stories.html">Stories</a>
+    <a href="games.html">Games</a>
+    <a href="culture.html">Culture</a>
+    <a href="contact.html">Contact</a>
+    <a href="about.html">About Us</a>
+    <select id="languageSelector">
+      <option value="en" selected>English</option>
+      <option value="am">Amharic</option>
+      <option value="or">Oromo</option>
+      <option value="ti">Tigrinya</option>
+    </select>
+    <button id="darkModeToggle" aria-label="Toggle dark mode"></button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <h2 data-text-en="🔤 Word Builder Game"
+        data-text-am="የቃላት መገናኛ"
+        data-text-or="Tapha Jechoota"
+        data-text-ti="መሰረታዊ ቃላት ኣቐሚጡ">
+      🔤 Word Builder Game
+    </h2>
+    <p data-text-en="Rearrange the letters to form a correct word!"
+       data-text-am="ፊደሎቹን በትክክል ያዘጋጁ!"
+       data-text-or="Hirriba jechootaa sirreessaa!"
+       data-text-ti="ፊደላት ንትኽክል ኣደራድሩ!">
+      Rearrange the letters to form a correct word!
+    </p>
+  </div>
+</section>
+
+<main class="game-container">
+  <div class="hint" id="wordHint">Hint: Greeting</div>
+  <div class="timer" id="timer">⏱ Time left: 30s</div>
+  <div id="letterContainer"></div>
+  <div class="answer-box" id="answerBox"></div>
+  <div class="controls">
+    <button onclick="checkAnswer()">✅ Check</button>
+    <button onclick="nextWord()">➡️ Next Word</button>
+    <button onclick="retryWord()">🔁 Retry</button>
+  </div>
+  <div class="score" id="scoreDisplay">Score: 0</div>
+</main>
+
+<button id="backToTop" aria-label="Back to top">&#8679;</button>
+
+<footer>
+  &copy; 2025 Lissan. All rights reserved.
+</footer>
+
+<script>
+  const languageSelector = document.getElementById('languageSelector');
+  languageSelector.addEventListener('change', () => {
+    const lang = languageSelector.value;
+    document.querySelectorAll('[data-text-en]').forEach(el => {
+      const newText = el.getAttribute(`data-text-${lang}`);
+      if (newText) el.textContent = newText;
+    });
+  });
+  window.addEventListener('DOMContentLoaded', () => {
+    const lang = languageSelector.value;
+    document.querySelectorAll('[data-text-en]').forEach(el => {
+      const newText = el.getAttribute(`data-text-${lang}`);
+      if (newText) el.textContent = newText;
+    });
+  });
+
+  document.getElementById('darkModeToggle').addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+  });
+
+  const words = [
+    { word: "selam", hint: "Greeting (Tigrinya)" },
+    { word: "akkam", hint: "Greeting (Oromo)" },
+    { word: "buna", hint: "Coffee (Oromo)" },
+    { word: "ban", hint: "Bread (Tigrinya)" },
+    { word: "ሰላም", hint: "Greeting (Amharic)" },
+    { word: "ዳቦ", hint: "Bread (Amharic)" },
+    { word: "ፍቅር", hint: "Love (Amharic)" }
+  ];
+
+  let currentWord = "";
+  let currentAnswer = "";
+  let score = 0;
+  let timer;
+  let timeLeft = 30;
+
+  function shuffle(word) {
+    return word.split('').sort(() => Math.random() - 0.5);
+  }
+
+  function updateTimer() {
+    document.getElementById('timer').textContent = `⏱ Time left: ${timeLeft}s`;
+    if (timeLeft === 0) {
+      clearInterval(timer);
+      alert("⏰ Time's up! Try again.");
+    } else {
+      timeLeft--;
+    }
+  }
+
+  function startTimer() {
+    clearInterval(timer);
+    timeLeft = 30;
+    updateTimer();
+    timer = setInterval(updateTimer, 1000);
+  }
+
+  function renderWord(preserveWord = false) {
+    if (!preserveWord) {
+      const random = words[Math.floor(Math.random() * words.length)];
+      currentWord = random.word;
+      document.getElementById('wordHint').textContent = `Hint: ${random.hint}`;
+    }
+    currentAnswer = "";
+    const shuffled = shuffle(currentWord);
+    const container = document.getElementById('letterContainer');
+    const answerBox = document.getElementById('answerBox');
+    container.innerHTML = "";
+    answerBox.innerHTML = "";
+
+    shuffled.forEach(char => {
+      const span = document.createElement('span');
+      span.className = 'letter-box';
+      span.textContent = char;
+      span.onclick = () => {
+        currentAnswer += char;
+        answerBox.textContent = currentAnswer;
+        span.style.visibility = 'hidden';
+      };
+      container.appendChild(span);
+    });
+
+    startTimer();
+  }
+
+  function checkAnswer() {
+    clearInterval(timer);
+    if (currentAnswer === currentWord) {
+      alert("✅ Correct!");
+      score++;
+      document.getElementById('scoreDisplay').textContent = `Score: ${score}`;
+    } else {
+      alert("❌ Try again!");
+    }
+  }
+
+  function nextWord() {
+    renderWord();
+  }
+
+  function retryWord() {
+    renderWord(true);
+  }
+
+  window.onload = renderWord;
+</script>
+
+</body>
+</html>
